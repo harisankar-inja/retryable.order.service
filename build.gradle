@@ -1,0 +1,62 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'maven-publish'
+}
+
+group = 'com.harts'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenLocal()
+	mavenCentral()
+}
+
+ext {
+	lombokVersion = '1.18.28'
+	set('springCloudVersion', '2023.0.3')
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-aop'
+	implementation 'org.springframework.retry:spring-retry'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	compileOnly "org.projectlombok:lombok:$lombokVersion"
+	annotationProcessor "org.projectlombok:lombok:$lombokVersion"
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			artifact("$buildDir/libs/retryable.order.service-0.0.1-SNAPSHOT.jar")
+//			from components.java
+
+			groupId = "com.harts"
+			artifactId = "retryable.order.service"
+			version = "0.0.1-SNAPSHOT"
+		}
+	}
+}
+bootJar {
+	enabled = false
+}
+
+jar {
+	enabled = true
+	archiveBaseName.set("retryable.order.service")
+	archiveVersion.set("0.0.1-SNAPSHOT")
+}
+
